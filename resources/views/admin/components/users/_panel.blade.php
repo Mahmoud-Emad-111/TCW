@@ -23,6 +23,12 @@
                 <img src="{{ asset('public/assets/img/author-nav.jpg') }}" id="imagePreview" class="avatar-preview" onclick="document.getElementById('imageUpload').click();" style="cursor: pointer;">
             </div>
             
+            {{-- **Join Date** (مضاف بناءً على التصميم) --}}
+            <div class="form-group">
+                <label>Join Date</label>
+                <input type="date" name="join_date" class="form-control" value="{{ old('join_date', now()->toDateString()) }}" required>
+            </div>
+
             <div class="form-group">
                 <label>User Name</label>
                 <input type="text" name="name" class="form-control" placeholder="Ahmed Ali" required>
@@ -44,26 +50,30 @@
                 </select>
             </div>
             
-            {{-- New Fields --}}
+            {{-- **Price Plan** (مطلوب في الصورة) --}}
             <div class="form-group">
                 <label>Price Plan</label>
                 <select name="pricing_plan_id" class="form-control">
                     <option value="">Select a plan</option>
+                    {{-- يجب التأكد من تمرير PricingPlan::all() من الكنترولر --}}
                     @foreach(\App\Models\PricingPlan::all() as $plan)
                         <option value="{{ $plan->id }}">{{ $plan->name }} (${{ $plan->price }})</option>
                     @endforeach
                 </select>
             </div>
+
+            {{-- **Subscription and Renewal Dates** (مطلوب في الصورة) --}}
             <div class="row">
                 <div class="col-md-6 form-group">
                     <label>Subscription Date</label>
-                    <input type="date" name="subscription_date" class="form-control" value="{{ now()->toDateString() }}">
+                    <input type="date" name="subscription_date" class="form-control">
                 </div>
                 <div class="col-md-6 form-group">
                     <label>Renewal Date</label>
                     <input type="date" name="renewal_date" class="form-control">
                 </div>
             </div>
+            {{-- نهاية حقول الاشتراك --}}
 
             <div class="form-group">
                 <label>User status</label>
@@ -81,4 +91,16 @@
     </div>
 </div>
 
-<style>.avatar-preview{width:100px; height:100px; border-radius:50%; object-fit:cover;}</style>
+<style>
+/* تأكدي من تضمين Bootstrap grid (col-md-6) أو تحديث CSS ليناسبك */
+.row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.row .col-md-6 {
+    flex: 1;
+}
+
+.avatar-preview{width:100px; height:100px; border-radius:50%; object-fit:cover;}
+</style>

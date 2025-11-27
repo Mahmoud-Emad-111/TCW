@@ -19,6 +19,7 @@
         "laravel/sanctum": "^3.3",
         "laravel/tinker": "^2.8",
         "mollie/laravel-mollie": "^2.25",
+        "openai-php/laravel": "^0.11.0",
         "paypal/paypal-checkout-sdk": "^1.0",
         "pion/laravel-chunk-upload": "^1.5",
         "razorpay/razorpay": "2.*",

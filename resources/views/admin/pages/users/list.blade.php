@@ -7,6 +7,40 @@
     /* ======================================= */
     /* ======== Users Page Main Layout ======= */
     /* ======================================= */
+
+    .page-search-bar {
+        background-color: #ffffff; 
+        padding: 12px 18px; 
+        border-radius: 8px; 
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); 
+        display: flex;
+        align-items: center;
+        border: 2px solid #e0e0e0; 
+        margin-bottom: 25px; 
+    }
+
+/* (Lucide Icon) */
+    .page-search-bar i[data-lucide="search"] {
+        color: #9ca3af; 
+        margin-right: 15px; 
+        font-size: 18px; 
+        flex-shrink: 0; 
+    }
+
+/*  (Input Field) */
+    .page-search-bar input[type="text"] {
+        flex-grow: 1; 
+        border: none; 
+        outline: none; 
+        padding: 0;
+        font-size: 16px;
+        color: #1f2937; 
+    }
+
+/* (Placeholder) */
+    .page-search-bar input::placeholder {
+        color: #a1a1aa; 
+    }
     .page-header {
         display: flex;
         justify-content: space-between;

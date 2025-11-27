@@ -3,6 +3,40 @@
 @extends('layout.new_app')
 
 <style>
+
+    .page-search-bar {
+        background-color: #ffffff; 
+        padding: 12px 18px; 
+        border-radius: 8px; 
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); 
+        display: flex;
+        align-items: center;
+        border: 2px solid #e0e0e0; 
+        margin-bottom: 25px; 
+    }
+
+/* (Lucide Icon) */
+    .page-search-bar i[data-lucide="search"] {
+        color: #9ca3af; 
+        margin-right: 15px; 
+        font-size: 18px; 
+        flex-shrink: 0; 
+    }
+
+/*  (Input Field) */
+    .page-search-bar input[type="text"] {
+        flex-grow: 1; 
+        border: none; 
+        outline: none; 
+        padding: 0;
+        font-size: 16px;
+        color: #1f2937; 
+    }
+
+/* (Placeholder) */
+    .page-search-bar input::placeholder {
+        color: #a1a1aa; 
+    }
     .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
     .card { background-color: #fff; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
     .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: none; background: none; padding: 0 0 1rem 0; }
