@@ -28,4 +28,33 @@ class PushNotificationController extends Controller
             ]
         ]);
     }
+
+    public function send(Request $request, FirebaseService $firebase)
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'title' => 'required|string',
+            'body' => 'required|string',
+        ]);
+
+        $user = User::find($request->user_id);
+
+        if (!$user->firebase_token) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'User does not have a Firebase token'
+            ], 400);
+        }
+
+        $firebase->sendNotification(
+            $user->firebase_token,
+            $request->title,
+            $request->body
+        );
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Notification sent successfully 🎉'
+        ]);
+    }
 }
