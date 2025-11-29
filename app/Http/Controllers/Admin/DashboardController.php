@@ -241,6 +241,7 @@ private function getRecentTransactions($limit = 5)
 }
 
 
+
 public function getStudentChartData(Request $request)
     {
         $period = $request->query('period', 'day'); // Default to 'day' for "This Month" view

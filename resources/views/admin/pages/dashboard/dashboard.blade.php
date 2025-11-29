@@ -121,18 +121,22 @@
 
 {{-- 2. حاوية بطاقات الإحصائيات --}}
 <div class="stats-grid">
-    @include('admin.components.overview_cards')
+    @include('admin.components.overview_cards', ['data' => $data])
+
 </div>
 
 <!-- صف الرسوم البيانية -->
 <div class="charts-grid">
-    @include('admin.components.dashboard.monthly_revenue_chart')
-    @include('admin.components.dashboard.new_students_chart')
+    @include('admin.components.dashboard.monthly_revenue_chart', ['data' => $data])
+
+    @include('admin.components.dashboard.new_students_chart', ['data' => $data])
+
 </div>
 
 <!-- جدول المعاملات -->
 <div class="transactions-section">
-    @include('admin.components.dashboard.transaction_history')
+    @include('admin.components.dashboard.transaction_history', ['data' => $data])
+
 </div>
 {{-- =============================================== --}}
 

@@ -55,11 +55,7 @@ class User extends Authenticatable
     ];
     protected $appends = ['image_url'];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
+ 
 protected $casts = [
     'email_verified_at' => 'datetime',
     'password' => 'hashed',
@@ -81,15 +77,7 @@ protected $casts = [
         if (!$this->last_seen) {
             return false;
         }
-
-        // =======================================================
-        // ==================  تم التصحيح هنا  ==================
-        // =======================================================
-        // 2. Manually parse the 'last_seen' attribute into a Carbon instance
-        //    before calling any Carbon methods on it.
         $lastSeen = Carbon::parse($this->last_seen);
-        
-        // 3. Now, compare the Carbon instance with another Carbon instance
         return $lastSeen->gt(Carbon::now()->subMinutes(5));
     }
 
@@ -205,14 +193,7 @@ public function reelViewHistory()
     
 public function masterMindGroups()
 {
-    /**
-     * العلاقة بين المستخدم والمجموعات التي هو عضو فيها.
-     *
-     * @param string App\Models\MasterMindGroup - الموديل المرتبط
-     * @param string 'master_mind_group_members' - اسم الجدول الوسيط
-     * @param string 'user_id' - المفتاح الأجنبي للموديل الحالي (User) في الجدول الوسيط
-     * @param string 'group_id' - المفتاح الأجنبي للموديل المرتبط (MasterMindGroup) في الجدول الوسيط
-     */
+  
     return $this->belongsToMany(MasterMindGroup::class, 'master_mind_group_members', 'user_id', 'group_id');
 }
 

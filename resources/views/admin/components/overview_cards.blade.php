@@ -79,7 +79,7 @@
         </div>
     </div>
 
-    {{-- Card 2: Pending Payments --}}
+    {{-- Card 2: Subscription --}}
     <div class="stat-card">
         <div class="stat-card-icon" style="background-color: #FEF9C3;">
             <i data-lucide="clock" style="color: #CA8A04;"></i>

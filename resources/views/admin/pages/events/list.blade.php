@@ -342,14 +342,7 @@
         </div>
     @endif
 </div>
-{{-- =============================================== --}}
-{{-- ============= نهاية السلايدر ============= --}}
-{{-- =============================================== --}}
 
-
-{{-- =============================================== --}}
-{{-- ============= Header والتحكم (مع زرار New Event) ============= --}}
-{{-- =============================================== --}}
 <div class="page-subheader">
     <div class="subheader-left">
         <h1 class="page-title">Events</h1>
@@ -509,21 +502,17 @@
         const dotsContainer = document.getElementById('slider-dots-container');
         const dots = dotsContainer ? dotsContainer.querySelectorAll('.dot') : [];
 
-        // دالة للانتقال إلى شريحة معينة
         function goToSlide(index) {
             currentSlide = index;
-            // حساب المسافة التي يجب أن يتحركها شريط الشرائح (100% لكل شريحة)
             const offset = currentSlide * 100;
             track.style.transform = `translateX(-${offset}%)`;
 
-            // تحديث نقاط التنقل (Dots)
             dots.forEach(dot => dot.classList.remove('active'));
             if(dots[currentSlide]) {
                 dots[currentSlide].classList.add('active');
             }
         }
 
-        // إضافة مستمعي الأحداث للنقاط (Dots)
         dots.forEach(dot => {
             dot.addEventListener('click', (e) => {
                 const index = parseInt(e.target.dataset.slideTo);
@@ -533,20 +522,50 @@
             });
         });
 
-        // دالة التمرير التلقائي
         function nextSlide() {
             let nextIndex = (currentSlide + 1) % totalSlides;
             goToSlide(nextIndex);
         }
-
-        // تعيين مؤقت للتمرير التلقائي كل 5 ثواني
         let slideInterval = setInterval(nextSlide, 5000);
 
-        // دالة لإعادة تعيين المؤقت
         function resetInterval() {
             clearInterval(slideInterval);
             slideInterval = setInterval(nextSlide, 5000);
         }
+
+        async function loadEvents() {
+    try {
+        const response = await fetch("http://127.0.0.1:8000/en/admin/events"); // ← بدليها لما تبعتي لي
+        const data = await response.json();
+
+        const container = document.getElementById("events-container");
+        container.innerHTML = ""; // مسح القديم
+
+        data.data.forEach(event => {
+            container.innerHTML += `
+                <div class="event-card">
+                    <img src="${event.image}" class="event-img" alt="">
+                    
+                    <div class="event-body">
+                        <div class="event-title">${event.title}</div>
+                        <div class="event-info">${event.description.substring(0, 60)}...</div>
+
+                        <div class="event-footer">
+                            <span class="price">${event.price} EGP</span>
+                            <a href="/events/${event.id}" class="view-btn">View</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+    } catch (err) {
+        console.error("Error fetching events:", err);
+    }
+}
+
+loadEvents();
+
     }
 
 
@@ -629,7 +648,54 @@
             }
         });
 
-        lucide.createIcons();
+
+        document.addEventListener('DOMContentLoaded', () => {
+    const track = document.getElementById('event-slider-track');
+    const slides = track.querySelectorAll('.banner-card');
+    const dots = document.querySelectorAll('.dot');
+    const totalSlides = slides.length;
+
+    let current = 0;
+
+    // العرض الصحيح
+    track.style.width = `${totalSlides * 100}%`;
+    slides.forEach(slide => slide.style.width = '100%');
+
+    function goToSlide(i) {
+        current = i;
+        track.style.transform = `translateX(-${i * 100}%)`;
+
+        dots.forEach(d => d.classList.remove('active'));
+        dots[i].classList.add('active');
+    }
+
+    dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            goToSlide(parseInt(dot.dataset.slideTo));
+            resetAuto();
+        });
     });
+
+    function next() {
+        current = (current + 1) % totalSlides;
+        goToSlide(current);
+    }
+
+    let autoSlide = setInterval(next, 5000);
+
+    function resetAuto() {
+        clearInterval(autoSlide);
+        autoSlide = setInterval(next, 5000);
+    }
+
+    lucide.createIcons();
+});
+
+
+
 </script>
 @endpush
+
+
+
+

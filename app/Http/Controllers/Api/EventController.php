@@ -3,16 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Course; // سنستخدم موديل Course لأنه هو نفسه الحدث
+use App\Models\Course; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
 {
-    /**
-     * عرض قائمة جميع الأحداث (الكورسات التي تم تفعيل is_event لها)
-     * هذا الـ Endpoint عام ومتاح للجميع.
-     */
     public function index(Request $request)
     {
         $events = Course::where('is_event', true)
@@ -22,7 +18,6 @@ class EventController extends Controller
             ->latest()
             ->paginate($request->query('limit', 10));
 
-        // تحويل مسار الصورة إلى رابط كامل
         $events->getCollection()->transform(function ($event) {
             $event->thumb_url = $event->thumb ? Storage::url($event->thumb) : null;
             unset($event->thumb); // إزالة الحقل الأصلي
@@ -32,18 +27,12 @@ class EventController extends Controller
         return response()->json($events);
     }
 
-    /**
-     * عرض تفاصيل حدث معين (كورس)
-     * الرد يختلف بناءً على حالة اشتراك المستخدم.
-     */
     public function details(Request $request, Course $event)
     {
-        // التأكد من أن الكورس المطلوب هو بالفعل حدث
         if (!$event->is_event || !$event->status) {
             return response()->json(['message' => 'Event not found.'], 404);
         }
 
-        // 1. التحقق مما إذا كان المستخدم مشتركًا في هذا الكورس
         $isSubscribed = false;
         if (auth('sanctum')->check()) {
             $isSubscribed = auth('sanctum')->user()
@@ -52,10 +41,8 @@ class EventController extends Controller
                 ->exists();
         }
 
-        // 2. تحميل العلاقات المطلوبة
         $event->load('instructor:id,name', 'sections.lessons.video_resource');
 
-        // 3. بناء الرد
         $responseData = [
             'id' => $event->id,
             'title' => $event->title,
@@ -68,11 +55,7 @@ class EventController extends Controller
                     'topic' => $section->topic,
                     'duration_minutes' => $section->duration_minutes,
                     'lessons' => $section->lessons->map(function ($lesson) use ($isSubscribed) {
-                        
-                        // هنا المنطق الرئيسي:
-                        // إذا كان المستخدم مشتركًا، نعرض له الفيديو.
-                        // إذا لم يكن مشتركًا، لا نعرض الفيديو (null).
-                        $videoData = null;
+                                                $videoData = null;
                         if ($isSubscribed && $lesson->video_resource) {
                             $videoData = [
                                 'url' => Storage::url($lesson->video_resource->path),

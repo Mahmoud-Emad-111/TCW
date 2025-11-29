@@ -41,14 +41,11 @@
         font-weight: 500;
     }
     .stat-card .value {
-        font-size: 2.25rem; /* 36px, حجم كبير وواضح */
+        font-size: 2.25rem; 
         font-weight: 700;
-        color: #1e293b; /* أزرق داكن */
+        color: #1e293b; 
     }
 
-    /* ======================================= */
-    /* ========== Profile Header Card ======== */
-    /* ======================================= */
     .profile-header {
         background-color: #fff;
         padding: 1.5rem;
@@ -109,10 +106,6 @@
     .btn-new-programme:hover {
         background-color: #f8fafc;
     }
-
-    /* ======================================= */
-/* ====== Programmes Table Styling ======= */
-/* ======================================= */
 .content-card {
     background-color: #fff;
     padding: 0; /* إزالة الـ padding من البطاقة الرئيسية */
@@ -146,7 +139,6 @@
     border-bottom-width: 1px;
     border-color: #e2e8f0;
 }
-/* إزالة الخلفيات والحدود الإضافية من الصفوف */
 .custom-table tbody tr:hover td {
     background-color: #f8fafc; /* تغيير لون الخلفية عند المرور بالفأرة فقط */
 }
@@ -155,7 +147,6 @@
     font-size: 0.875rem;
     color: #475569;
 }
-/* لا حاجة للـ border-radius على الخلايا بعد الآن */
 .custom-table tbody td:first-child, .custom-table tbody td:last-child {
     border-radius: 0;
 }

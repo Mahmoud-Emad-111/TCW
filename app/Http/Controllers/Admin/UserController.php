@@ -20,8 +20,6 @@ public function index(Request $request)
     $tab = $request->query('tab', 'students');
 
     if ($tab === 'mentors') {
-        // أزلنا withCount('enrollments') لأن العلاقة معقدة
-        // سيتم حساب عدد الطلاب باستخدام الـ Accessor الذي أنشأناه
         $users = Instructor::with('contact_person')
                             ->latest()
                             ->paginate(12);
@@ -63,7 +61,6 @@ public function index(Request $request)
             ->latest()
             ->paginate(10);
             
-        // 3. حساب الإحصائيات العلوية
         $stats = [
             'earnings' => 0, // ستحتاج إلى منطق لحساب الأرباح هنا
             'programmes_count' => $programmes->total(),
@@ -71,7 +68,6 @@ public function index(Request $request)
             'students_count' => $instructorUser->instructor->enrollment_details()->distinct('user_id')->count(),
         ];
 
-        // 4. تمرير البيانات إلى View جديد خاص بالمدرب
         return view('admin.pages.instructors.show', [
             'instructor' => $instructorUser,
             'programmes' => $programmes,
@@ -81,24 +77,19 @@ public function index(Request $request)
     
       private function showStudentProfile(User $student)
     {
-        // 1. تحميل العلاقات الأساسية للطالب
         $student->load('pricingPlan');
         
-        // 2. جلب جميع الكورسات التي التحق بها الطالب مع pagination
         $enrolledCourses = Course::whereHas('enrollment_details', function ($query) use ($student) {
             $query->where('user_id', $student->id)
                   ->whereHas('enrollment', fn($q) => $q->whereIn('status', ['enrolled', 'completed']));
         })
-        ->with('instructor:id,name,email,logo') // تحميل بيانات المدرب الكاملة
+        ->with('instructor:id,name,email,logo') 
         ->latest()
-        ->paginate(10); // يمكنك تغيير العدد حسب رغبتك
+        ->paginate(10); 
 
-        // 3. حساب الإحصائيات (Stats Cards)
-        // جلب أول كورس مشترك فيه (إن وجد) لتحديد اسم المرشد
         $firstEnrolledCourse = $enrolledCourses->first();
-        $mentorName = 'N/A'; // قيمة افتراضية
+        $mentorName = 'N/A';
 
-        // تحقق مما إذا كان هناك كورس أولاً، ثم تحقق من وجود مدرب
         if ($firstEnrolledCourse && $firstEnrolledCourse->instructor) {
             $mentorName = $firstEnrolledCourse->instructor->name;
         }
@@ -135,19 +126,13 @@ public function index(Request $request)
     ]);
     
         if ($validator->fails()) {
-        // اطبع الأخطاء في ملف الـ log ثم أوقف التنفيذ
         \Log::error('Validation Failed!', $validator->errors()->toArray());
         
-        // يمكنك أيضًا إيقاف التنفيذ هنا لعرض الأخطاء في المتصفح
-        // dd($validator->errors());
-        
-        // قم بإعادة التوجيه يدويًا مع الأخطاء
         return redirect()->back()->withErrors($validator)->withInput();
     }
     
     
-    \Log::info('Validation passed.'); // نقطة تفتيش #2
-
+    Log::info('Validation passed.'); 
     try {
         DB::beginTransaction();
         \Log::info('Database transaction started.'); // نقطة تفتيش #3
@@ -173,17 +158,16 @@ public function index(Request $request)
         
         \Log::info('User object created, attempting to save.', $user->toArray()); // نقطة تفتيش #4
 
-        $user->save(); // Save the user to get an ID
+        $user->save(); 
         
-        \Log::info('User saved successfully with ID: ' . $user->id); // نقطة تفتيش #5
-
+        \Log::info('User saved successfully with ID: ' . $user->id); 
         if ($request->role === 'mentor') {
             \Log::info('Role is mentor, attempting to create instructor.'); // نقطة تفتيش #6
 
             Instructor::create([
                 'name' => $user->name,
                 'email' => 'inst_' . $user->email,
-                'phone' => $user->phone ?? null, // أرسل null ليكون آمناً
+                'phone' => $user->phone ?? null, 
                 'user_id' => $user->id,
                 'logo' => $imagePath,
             ]);
@@ -205,12 +189,8 @@ public function index(Request $request)
         return redirect()->back()->withInput();
     }
 }
-
-    
 public function edit($id)
-{
-    // ابحث دائمًا في جدول users لأنه هو المصدر الأساسي
-    $user = User::find($id);
+{    $user = User::find($id);
 
     if (!$user) {
         return response()->json(['error' => 'User not found'], 404);
@@ -226,11 +206,8 @@ public function edit($id)
     
  public function update(Request $request, $id)
 {
-    // ابدأ بالبحث عن المستخدم. استخدام findOrFail هو الأفضل هنا.
     $user = User::findOrFail($id);
     
-    // 1. التحقق من صحة البيانات (Validation)
-    // نفس قواعد التحقق من دالة store مع تعديل بسيط للبريد الإلكتروني
     $validator = Validator::make($request->all(), [
         'name' => 'required|string|max:255',
         'email' => 'required|email|unique:users,email,' . $user->id,
@@ -246,48 +223,37 @@ public function edit($id)
         return redirect()->back()->withErrors($validator)->withInput();
     }
     
-    // بدء التعامل مع قاعدة البيانات لضمان سلامة البيانات
     try {
         DB::beginTransaction();
 
-        // 2. تحديث بيانات المستخدم الأساسية (جدول users)
         $user->name = $request->name;
         $user->email = $request->email;
         $user->status = $request->status === 'active' ? 1 : 0;
         
-        // تحديث النوع (الدور) - هذه خطوة مهمة جدًا
         $user->type = $request->role === 'mentor' ? 'instructor' : 'student';
 
-        // تحديث كلمة المرور فقط إذا تم إدخال واحدة جديدة
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
         }
         
-        // تحديث الحقول الإضافية الاختيارية
         $user->pricing_plan_id = $request->pricing_plan_id;
         $user->subscription_date = $request->subscription_date;
         $user->renewal_date = $request->renewal_date;
 
-        // 3. التعامل مع الصورة
         if ($request->hasFile('image')) {
-            // حذف الصورة القديمة إذا كانت موجودة
             if ($user->image && Storage::disk('public')->exists($user->image)) {
                 Storage::disk('public')->delete($user->image);
             }
-            // تخزين الصورة الجديدة
             $folder = $request->role === 'mentor' ? 'instructors/profiles' : 'students/profiles';
             $user->image = $request->file('image')->store($folder, 'public');
         }
         
-        // حفظ التغييرات على سجل المستخدم
         $user->save();
 
-        // 4. التعامل مع سجل المعلم (جدول instructors) بناءً على الدور الجديد
         if ($request->role === 'mentor') {
-            // إذا كان الدور الجديد هو "معلم"، ابحث عن سجل instructor أو أنشئ واحدًا جديدًا
             $instructor = Instructor::updateOrCreate(
-                ['user_id' => $user->id], // الشرط للبحث (ابحث عن معلم بنفس user_id)
-                [ // البيانات التي سيتم تحديثها أو إنشاؤها
+                ['user_id' => $user->id],
+                [ 
                     'name' => $user->name,
                     'email' => 'inst_' . $user->email,
                     'phone' => $user->phone ?? null,
@@ -295,18 +261,17 @@ public function edit($id)
                 ]
             );
         } else {
-            // إذا كان الدور الجديد هو "طالب"، قم بحذف سجل instructor المرتبط (إذا وجد)
-            // هذا يضمن نظافة البيانات ويمنع بقاء سجلات معلمين غير مرتبطة بحسابات مستخدمين من نوع instructor
+            
             Instructor::where('user_id', $user->id)->delete();
         }
 
-        DB::commit(); // إذا نجح كل شيء، قم بتأكيد التغييرات
+        DB::commit(); 
         
         Toastr::success('User updated successfully!');
         return redirect()->route('users.list', ['language' => app()->getLocale(), 'tab' => $request->role . 's']); // العودة إلى التبويب الصحيح
 
     } catch (\Exception $e) {
-        DB::rollBack(); // في حالة حدوث أي خطأ، تراجع عن كل التغييرات
+        DB::rollBack();  
         
         \Log::error('User update failed: ' . $e->getMessage());
         Toastr::error('An error occurred during the update. Please check the logs.');
@@ -315,7 +280,6 @@ public function edit($id)
 }
     public function destroy($id)
     {
-        // First try to find as a student (User model)
         $user = User::where('type', 'student')->find($id);
         if ($user) {
             $user->delete();
